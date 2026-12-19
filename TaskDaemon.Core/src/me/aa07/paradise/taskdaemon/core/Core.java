@@ -186,7 +186,7 @@ public class Core {
                 .build();
         CronTrigger ct_igvsync = TriggerBuilder.newTrigger()
                 .withIdentity("igvsync", "igvsync")
-                .withSchedule(CronScheduleBuilder.cronSchedule("0 * * * * ?")) // Every hour, offset 23 minutes
+                .withSchedule(CronScheduleBuilder.cronSchedule("0 23 * * * ?")) // Every hour, offset 23 minutes
                 .build();
 
         // Kibana access
