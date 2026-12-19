@@ -43,7 +43,7 @@ public class XfUtil {
 
         // Generate auth header
         HttpRequest final_request = request_builder.setHeader("Accept", "application/json")
-            .setHeader("Content-Type", "application/json")
+            .setHeader("Content-Type", "application/x-www-form-urlencoded")
             .setHeader("XF-Api-Key", xfConfig.apiKey).build();
 
         HttpResponse<String> response = httpClient.send(final_request, BodyHandlers.ofString());
@@ -53,7 +53,7 @@ public class XfUtil {
 
     public Pair<Boolean, List<Integer>> getUserSecondaryGroups(int userId) {
         ArrayList<Integer> out_list = new ArrayList<Integer>();
-        String request_uri = String.format("/users/%s?api_bypass_permissions=true", userId);
+        String request_uri = String.format("users/%s?api_bypass_permissions=true", userId);
 
         Pair<String, Integer> xf_response = null;
 
@@ -78,12 +78,12 @@ public class XfUtil {
         }
 
         // This one does return true - they could have 0 secondary groups
-        if (gum.secondaryGroups == null) {
+        if (gum.user.secondaryGroups == null) {
             return Pair.of(true, out_list);
         }
 
         // If we are here we can decode
-        for (int gid : gum.secondaryGroups) {
+        for (int gid : gum.user.secondaryGroups) {
             out_list.add(gid);
         }
 
@@ -92,18 +92,19 @@ public class XfUtil {
 
     public boolean updateUserSecondaryGroups(int userId, List<Integer> secondaryGroups) {
         ArrayList<String> group_ids_list_str = new ArrayList<String>();
+
         for (Integer i : secondaryGroups) {
             // I hate PHP array syntax
             group_ids_list_str.add(String.format("secondary_group_ids[]=%s", i.toString()));
         }
         String secondary_groups_str = String.join("&", group_ids_list_str);
 
-        String request_uri = String.format("/users/%s?api_bypass_permissions=true&%s", userId, secondary_groups_str);
+        String request_uri = String.format("users/%s?api_bypass_permissions=true", userId);
         Pair<String, Integer> xf_response = null;
 
         // Send it off
         try {
-            xf_response = makeXfRequest(request_uri, HttpRequestMethod.Post, null);
+            xf_response = makeXfRequest(request_uri, HttpRequestMethod.Post, secondary_groups_str);
         } catch (Exception e) {
             e.printStackTrace();
             return false;
