@@ -15,12 +15,6 @@ username = "myuser"
 password = "mypassword"
 database = "aa07_automation"
 
-[forumsDatabase]
-host = "172.16.0.200"
-username = "myuser"
-password = "mypassword"
-database = "paradise_forums"
-
 [gameDatabase]
 host = "172.16.0.200"
 username = "myuser"
@@ -39,10 +33,6 @@ docs = [
     # Add one line of these for each corresponding doc
     { repoSlug = "org/repo", docKey = "DATABASE_ENTRY", docPath = "path/to/file.md", apiKey = "pat goes here" },
 ]
-
-[invisionConfig]
-apiBaseUrl = "https://www.paradisestation.org/forum/api"
-apiKey = "key goes here"
 
 [ip2asn]
 host = "http://127.0.0.1:53661/v1/as/ip/" # Fill out URL - IP will be appended at the end
@@ -75,3 +65,7 @@ tgsHost = "http://10.0.0.30:5000" # dont put a trailing slash on the end of this
 username = "username_here"
 password = "password_here"
 instanceId = 8 # instance ID to restart every day
+
+[xfConfig]
+apiBaseUrl = "https://forums.paradisestation.org/api"
+apiKey = "key goes here"

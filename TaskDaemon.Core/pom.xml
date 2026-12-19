@@ -24,11 +24,6 @@
         </dependency>
         <dependency>
             <groupId>me.aa07.paradise</groupId>
-            <artifactId>taskdaemon-database-forums</artifactId>
-            <version>dev-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>me.aa07.paradise</groupId>
             <artifactId>taskdaemon-database-gamedb</artifactId>
             <version>dev-SNAPSHOT</version>
         </dependency>

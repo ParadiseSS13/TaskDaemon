@@ -18,7 +18,7 @@ import me.aa07.paradise.taskdaemon.core.modules.profileringest.ProfilerWorker;
 import me.aa07.paradise.taskdaemon.core.redis.RedisManager;
 import me.aa07.paradise.taskdaemon.core.services.authentik.AuthentikUtil;
 import me.aa07.paradise.taskdaemon.core.services.database.DbCore;
-import me.aa07.paradise.taskdaemon.core.services.invision.InvisionUtil;
+import me.aa07.paradise.taskdaemon.core.services.xf.XfUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.quartz.CronScheduleBuilder;
@@ -67,7 +67,7 @@ public class Core {
     private void setupThreads(ConfigHolder config, Logger logger) {
         // Initial setup
         DbCore database = new DbCore(config, logger);
-        InvisionUtil iu = new InvisionUtil(config.invisionConfig);
+        XfUtil xfu = new XfUtil(config.xfConfig);
         AuthentikUtil au = new AuthentikUtil(config.authentikApi);
 
         // Profiler stuff
@@ -81,14 +81,14 @@ public class Core {
         // Launch Quartz
         try {
             Scheduler scheduler = StdSchedulerFactory.getDefaultScheduler();
-            setupJobs(scheduler, database, iu, au, config, logger);
+            setupJobs(scheduler, database, xfu, au, config, logger);
             scheduler.start();
         } catch (SchedulerException ex) {
             logger.error("Quartz had a hissy fit!", ex);
         }
     }
 
-    private void setupJobs(Scheduler scheduler, DbCore dbCore, InvisionUtil iu, AuthentikUtil au, ConfigHolder config, Logger logger) throws SchedulerException {
+    private void setupJobs(Scheduler scheduler, DbCore dbCore, XfUtil xfu, AuthentikUtil au, ConfigHolder config, Logger logger) throws SchedulerException {
         // See below for CRON format
         // https://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html
 
@@ -179,14 +179,14 @@ public class Core {
         JobDataMap jdm_igvsync = new JobDataMap();
         jdm_igvsync.put("LOGGER", logger);
         jdm_igvsync.put("DBCORE", dbCore);
-        jdm_igvsync.put("IU", iu);
+        jdm_igvsync.put("XFU", xfu);
         JobDetail jd_igvsync = JobBuilder.newJob(IngameVerifiedSyncJob.class)
                 .withIdentity("igvsync", "igvsync")
                 .usingJobData(jdm_igvsync)
                 .build();
         CronTrigger ct_igvsync = TriggerBuilder.newTrigger()
                 .withIdentity("igvsync", "igvsync")
-                .withSchedule(CronScheduleBuilder.cronSchedule("0 23 * * * ?")) // Every hour, offset 23 minutes
+                .withSchedule(CronScheduleBuilder.cronSchedule("0 * * * * ?")) // Every hour, offset 23 minutes
                 .build();
 
         // Kibana access

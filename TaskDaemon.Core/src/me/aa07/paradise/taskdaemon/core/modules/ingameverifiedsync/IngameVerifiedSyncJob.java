@@ -3,13 +3,13 @@ package me.aa07.paradise.taskdaemon.core.modules.ingameverifiedsync;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-//import java.util.List;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import me.aa07.paradise.taskdaemon.core.models.tasks.DiscordRoleTaskArgsModel;
 import me.aa07.paradise.taskdaemon.core.services.database.DatabaseType;
 import me.aa07.paradise.taskdaemon.core.services.database.DbCore;
-import me.aa07.paradise.taskdaemon.core.services.invision.InvisionUtil;
+import me.aa07.paradise.taskdaemon.core.services.xf.XfUtil;
 import me.aa07.paradise.taskdaemon.core.util.UtilConst;
 import me.aa07.paradise.taskdaemon.core.util.UtilStr;
 import me.aa07.paradise.taskdaemon.database.authentik.tables.records.AuthentikCoreUsersourceconnectionRecord;
@@ -18,7 +18,7 @@ import me.aa07.paradise.taskdaemon.database.automation.enums.TaskQueueTaskConsum
 import me.aa07.paradise.taskdaemon.database.automation.tables.records.IngameVerifiedDirectoryRecord;
 import me.aa07.paradise.taskdaemon.database.automation.tables.records.TaskQueueRecord;
 import me.aa07.paradise.taskdaemon.database.gamedb.tables.records.PlayerRecord;
-//import org.apache.commons.lang3.tuple.Pair;
+import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.Logger;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -81,20 +81,20 @@ public class IngameVerifiedSyncJob implements Job {
 
         DbCore dbcore = dbcore_holder.get();
 
-        // Now get the invision util
-        Object raw_iu = datamap.get("IU");
-        Optional<InvisionUtil> iu_holder = Optional.empty();
+        // Now get the XF util
+        Object raw_xfu = datamap.get("XFU");
+        Optional<XfUtil> xfu_holder = Optional.empty();
 
-        if (raw_iu instanceof InvisionUtil iu2) {
-            iu_holder = Optional.of(iu2);
+        if (raw_xfu instanceof XfUtil xfu2) {
+            xfu_holder = Optional.of(xfu2);
         }
 
-        if (!iu_holder.isPresent()) {
-            logger.error("[IngameVerifiedSync] IU WAS SOMEHOW NULL - THIS IS VERY BAD");
+        if (!xfu_holder.isPresent()) {
+            logger.error("[IngameVerifiedSync] XFU WAS SOMEHOW NULL - THIS IS VERY BAD");
             return;
         }
 
-        // InvisionUtil iu = iu_holder.get();
+        XfUtil xfu = xfu_holder.get();
 
         DSLContext authentik_jooq = dbcore.jooq(DatabaseType.Authentik);
         DSLContext automation_jooq = dbcore.jooq(DatabaseType.Automation);
@@ -123,19 +123,17 @@ public class IngameVerifiedSyncJob implements Job {
         for (IngameVerifiedDirectoryRecord ivdr : records_to_purge) {
             // Step 1 - Strip their rank on the forums
 
-            /*
-            // TODO: Convert to XF
             if (ivdr.getForumId() != null) {
                 int forum_id = ivdr.getForumId();
-                Pair<Boolean, List<Integer>> gsg_response = iu.getUserSecondaryGroups(forum_id);
+                Pair<Boolean, List<Integer>> gsg_response = xfu.getUserSecondaryGroups(forum_id);
 
                 if (gsg_response.getLeft()) {
                     List<Integer> forum_secondaries = gsg_response.getRight();
-                    if (forum_secondaries.contains(Integer.valueOf(UtilConst.INVISION_INGAMEVERIFIED_GID))) {
+                    if (forum_secondaries.contains(Integer.valueOf(UtilConst.XF_INGAMEVERIFIED_GID))) {
                         // This cast looks silly - but without it, java treats it as a numerical index not an object
-                        forum_secondaries.remove(Integer.valueOf(UtilConst.INVISION_INGAMEVERIFIED_GID));
+                        forum_secondaries.remove(Integer.valueOf(UtilConst.XF_INGAMEVERIFIED_GID));
 
-                        boolean ssg_response = iu.updateUserSecondaryGroups(forum_id, forum_secondaries);
+                        boolean ssg_response = xfu.updateUserSecondaryGroups(forum_id, forum_secondaries);
 
                         if (!ssg_response) {
                             logger.warn(String.format("[IngameVerifiedSync] Could not update secondaries for %s", forum_id));
@@ -145,7 +143,6 @@ public class IngameVerifiedSyncJob implements Job {
                     logger.warn(String.format("[IngameVerifiedSync] Could not get secondaries for %s", forum_id));
                 }
             }
-            */
 
             // Step 2 - Strip their rank on the discord
             if (ivdr.getDiscordId() != null) {
@@ -252,7 +249,7 @@ public class IngameVerifiedSyncJob implements Job {
 
         Result<AuthentikCoreUsersourceconnectionRecord> authentik_forums_records = authentik_jooq
                 .selectFrom(me.aa07.paradise.taskdaemon.database.authentik.Tables.AUTHENTIK_CORE_USERSOURCECONNECTION)
-                .where(me.aa07.paradise.taskdaemon.database.authentik.Tables.AUTHENTIK_CORE_USERSOURCECONNECTION.SOURCE_ID.eq(UtilConst.INVISION_OAUTH_SERVICE_ID))
+                .where(me.aa07.paradise.taskdaemon.database.authentik.Tables.AUTHENTIK_CORE_USERSOURCECONNECTION.SOURCE_ID.eq(UtilConst.XF_OAUTH_SERVICE_ID))
                 .fetch();
 
         Result<AuthentikCoreUsersourceconnectionRecord> authentik_discord_records = authentik_jooq
@@ -304,18 +301,16 @@ public class IngameVerifiedSyncJob implements Job {
                 update_made = true;
                 forum_updated++;
 
-                /*
-                // TODO: Convert to XF
-                // ADD INVISION SECONDARY GROUPS HERE
-                Pair<Boolean, List<Integer>> gsg_response = iu.getUserSecondaryGroups(forum_id);
+                // ADD XF SECONDARY GROUPS HERE
+                Pair<Boolean, List<Integer>> gsg_response = xfu.getUserSecondaryGroups(forum_id);
 
                 if (gsg_response.getLeft()) {
                     List<Integer> forum_secondaries = gsg_response.getRight();
-                    int target_group = banned_ckeys.contains(ckey) ? UtilConst.INVISION_INGAMEBANNED_GID : UtilConst.INVISION_INGAMEVERIFIED_GID;
+                    int target_group = banned_ckeys.contains(ckey) ? UtilConst.XF_INGAMEBANNED_GID : UtilConst.XF_INGAMEVERIFIED_GID;
                     if (!forum_secondaries.contains(target_group)) {
                         forum_secondaries.add(target_group);
 
-                        boolean ssg_response = iu.updateUserSecondaryGroups(forum_id, forum_secondaries);
+                        boolean ssg_response = xfu.updateUserSecondaryGroups(forum_id, forum_secondaries);
 
                         if (!ssg_response) {
                             logger.warn(String.format("[IngameVerifiedSync] Could not update secondaries for %s", forum_id));
@@ -324,7 +319,6 @@ public class IngameVerifiedSyncJob implements Job {
                 } else {
                     logger.warn(String.format("[IngameVerifiedSync] Could not get secondaries for %s", forum_id));
                 }
-                */
             }
 
             // Add discord
