@@ -3,7 +3,7 @@ package me.aa07.paradise.taskdaemon.core.modules.ingameverifiedsync;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
+//import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import me.aa07.paradise.taskdaemon.core.models.tasks.DiscordRoleTaskArgsModel;
@@ -18,7 +18,7 @@ import me.aa07.paradise.taskdaemon.database.automation.enums.TaskQueueTaskConsum
 import me.aa07.paradise.taskdaemon.database.automation.tables.records.IngameVerifiedDirectoryRecord;
 import me.aa07.paradise.taskdaemon.database.automation.tables.records.TaskQueueRecord;
 import me.aa07.paradise.taskdaemon.database.gamedb.tables.records.PlayerRecord;
-import org.apache.commons.lang3.tuple.Pair;
+//import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.Logger;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -94,7 +94,7 @@ public class IngameVerifiedSyncJob implements Job {
             return;
         }
 
-        InvisionUtil iu = iu_holder.get();
+        // InvisionUtil iu = iu_holder.get();
 
         DSLContext authentik_jooq = dbcore.jooq(DatabaseType.Authentik);
         DSLContext automation_jooq = dbcore.jooq(DatabaseType.Automation);
@@ -122,6 +122,9 @@ public class IngameVerifiedSyncJob implements Job {
         int removed = 0;
         for (IngameVerifiedDirectoryRecord ivdr : records_to_purge) {
             // Step 1 - Strip their rank on the forums
+
+            /*
+            // TODO: Convert to XF
             if (ivdr.getForumId() != null) {
                 int forum_id = ivdr.getForumId();
                 Pair<Boolean, List<Integer>> gsg_response = iu.getUserSecondaryGroups(forum_id);
@@ -142,6 +145,7 @@ public class IngameVerifiedSyncJob implements Job {
                     logger.warn(String.format("[IngameVerifiedSync] Could not get secondaries for %s", forum_id));
                 }
             }
+            */
 
             // Step 2 - Strip their rank on the discord
             if (ivdr.getDiscordId() != null) {
@@ -226,12 +230,16 @@ public class IngameVerifiedSyncJob implements Job {
                 ivdr.setCkey(UtilStr.cleanCkey(acuscr.getIdentifier()));
                 ivdr.store();
             } else {
-                // Insert if they dont
-                IngameVerifiedDirectoryRecord ivdr = automation_jooq.newRecord(Tables.INGAME_VERIFIED_DIRECTORY);
-                ivdr.setAuthentikId(acuscr.getUserId());
-                ivdr.setCkey(UtilStr.cleanCkey(acuscr.getIdentifier()));
-                ivdr.store();
-                raw_added++;
+                try {
+                    // Insert if they dont
+                    IngameVerifiedDirectoryRecord ivdr = automation_jooq.newRecord(Tables.INGAME_VERIFIED_DIRECTORY);
+                    ivdr.setAuthentikId(acuscr.getUserId());
+                    ivdr.setCkey(UtilStr.cleanCkey(acuscr.getIdentifier()));
+                    ivdr.store();
+                    raw_added++;
+                } catch (Exception e) {
+                    logger.warn(String.format("Duplication issue somehow - ID: %s CKEY: %s", acuscr.getUserId(), acuscr.getIdentifier()));
+                }
             }
         }
 
@@ -296,6 +304,8 @@ public class IngameVerifiedSyncJob implements Job {
                 update_made = true;
                 forum_updated++;
 
+                /*
+                // TODO: Convert to XF
                 // ADD INVISION SECONDARY GROUPS HERE
                 Pair<Boolean, List<Integer>> gsg_response = iu.getUserSecondaryGroups(forum_id);
 
@@ -314,6 +324,7 @@ public class IngameVerifiedSyncJob implements Job {
                 } else {
                     logger.warn(String.format("[IngameVerifiedSync] Could not get secondaries for %s", forum_id));
                 }
+                */
             }
 
             // Add discord
