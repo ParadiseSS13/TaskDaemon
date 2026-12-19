@@ -7,7 +7,6 @@ import java.util.Optional;
 import me.aa07.paradise.taskdaemon.core.config.ConfigHolder;
 import me.aa07.paradise.taskdaemon.core.modules.aclcleanup.AclCleanupJob;
 import me.aa07.paradise.taskdaemon.core.modules.bouncerrestart.BouncerRestartJob;
-import me.aa07.paradise.taskdaemon.core.modules.devrank.DevRankJob;
 import me.aa07.paradise.taskdaemon.core.modules.githubdocs.GitHubDocsJob;
 import me.aa07.paradise.taskdaemon.core.modules.ingameverifiedsync.IngameVerifiedSyncJob;
 import me.aa07.paradise.taskdaemon.core.modules.ip2asn.Ip2AsnJob;
@@ -120,22 +119,6 @@ public class Core {
             .withSchedule(CronScheduleBuilder.cronSchedule("0 0 0 * * ?")) // Every day - midnight
             .build();
 
-        // DevRank update
-        JobDataMap jdm_devrank = new JobDataMap();
-        jdm_devrank.put("LOGGER", logger);
-        jdm_devrank.put("DBCORE", dbCore);
-
-        JobDetail jd_devrank = JobBuilder.newJob(DevRankJob.class)
-            .withIdentity("devrank", "devrank")
-            .usingJobData(jdm_devrank)
-            .build();
-
-        CronTrigger ct_devrank = TriggerBuilder.newTrigger()
-            .withIdentity("devrank", "devrank")
-            .withSchedule(CronScheduleBuilder.cronSchedule("0 0 * * * ?")) // Every hour on the hour
-            .build();
-
-
         // IP2ASN
         JobDataMap jdm_ip2asn = new JobDataMap();
         jdm_ip2asn.put("LOGGER", logger);
@@ -238,7 +221,6 @@ public class Core {
         ArrayList<JobDetail> bin1 = new ArrayList<JobDetail>();
         bin1.add(jd_aclcleanup);
         bin1.add(jd_bouncerrestart);
-        bin1.add(jd_devrank);
         bin1.add(jd_ip2asn);
         bin1.add(jd_profilercleanup);
         bin1.add(jd_pullrequests);
@@ -249,7 +231,6 @@ public class Core {
         ArrayList<CronTrigger> bin2 = new ArrayList<CronTrigger>();
         bin2.add(ct_aclcleanup);
         bin2.add(ct_bouncerrestart);
-        bin2.add(ct_devrank);
         bin2.add(ct_ip2asn);
         bin2.add(ct_profilercleanup);
         bin2.add(ct_pullrequests);
@@ -266,7 +247,6 @@ public class Core {
         // Schedule all
         scheduler.scheduleJob(jd_aclcleanup, ct_aclcleanup);
         scheduler.scheduleJob(jd_bouncerrestart, ct_bouncerrestart);
-        scheduler.scheduleJob(jd_devrank, ct_devrank);
         scheduler.scheduleJob(jd_ip2asn, ct_ip2asn);
         scheduler.scheduleJob(jd_profilercleanup, ct_profilercleanup);
         scheduler.scheduleJob(jd_pullrequests, ct_pullrequests);

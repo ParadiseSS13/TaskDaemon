@@ -26,10 +26,6 @@ Removes entries from a HAproxy ACL via its socket interface in order for inactiv
 
 Restarts our "bouncer" server every day. This is the thing that does 2FA, server queue, and region redirection.
 
-### Dev Rank
-
-Adds or removes members from development rank when changes are made. Performed hourly.
-
 ### GitHub Docs Pull
 
 Pulls files from GitHub with a PAT to store in a docs database.
